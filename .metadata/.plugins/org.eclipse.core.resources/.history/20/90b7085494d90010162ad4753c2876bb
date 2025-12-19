@@ -1,0 +1,181 @@
+package com.glassshop.ai.service;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class IntentService {
+
+	public IntentType detectIntent(String question) {
+
+        question = question.toLowerCase();
+
+        if (question.contains("low") || question.contains("less")) {
+            return IntentType.LOW_STOCK;
+        }
+
+        if (question.contains("installed") || question.contains("client")) {
+            return IntentType.INSTALLED_GLASS;
+        }
+
+        if (question.contains("over")) {
+            return IntentType.OVER_STOCK;
+        }
+
+        return IntentType.UNKNOWN;
+    }
+}
+✅ STEP 5: Business Logic Services
+Low Stock Service
+java
+Copy code
+@Service
+public class StockService {
+
+    @Autowired
+    private StockRepository stockRepository;
+
+    public String getLowStockData() {
+        List<Stock> stocks = stockRepository.findLowStock();
+
+        if (stocks.isEmpty()) {
+            return "No glass is currently low in stock.";
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for (Stock s : stocks) {
+            sb.append("Glass Type: ")
+              .append(s.getGlass().getType())
+              .append(", Thickness: ")
+              .append(s.getGlass().getThickness())
+              .append("mm, Available: ")
+              .append(s.getQuantity())
+              .append("\n");
+        }
+        return sb.toString();
+    }
+}
+Installed Glass Service
+java
+Copy code
+@Service
+public class InstallationService {
+
+    @Autowired
+    private InstallationRepository installationRepository;
+
+    public String getInstalledGlassByClient(String clientName) {
+
+        List<Installation> list =
+                installationRepository.findBySite_ClientName(clientName);
+
+        if (list.isEmpty()) {
+            return "No installation found for " + clientName;
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for (Installation i : list) {
+            sb.append("Glass: ")
+              .append(i.getGlass().getType())
+              .append(", Quantity: ")
+              .append(i.getQuantity())
+              .append(", Status: ")
+              .append(i.getStatus())
+              .append("\n");
+        }
+        return sb.toString();
+    }
+}
+✅ STEP 6: AI Service (Actual AI Agent)
+AI Service (OpenAI)
+java
+Copy code
+@Service
+public class AiService {
+
+    private static final String API_KEY = "YOUR_API_KEY";
+
+    public String askAI(String question, String data) {
+
+        OpenAiService service = new OpenAiService(API_KEY);
+
+        ChatCompletionRequest request =
+            ChatCompletionRequest.builder()
+                .model("gpt-4o-mini")
+                .messages(List.of(
+                    new ChatMessage("system",
+                      "You are an AI assistant for a glass shop owner."),
+                    new ChatMessage("user",
+                      "Question: " + question + "\nData:\n" + data)
+                ))
+                .build();
+
+        return service.createChatCompletion(request)
+                .getChoices()
+                .get(0)
+                .getMessage()
+                .getContent();
+    }
+}
+✅ STEP 7: AI Controller (Single Chat API)
+java
+Copy code
+@RestController
+@RequestMapping("/ai")
+public class AiController {
+
+    @Autowired
+    private IntentService intentService;
+
+    @Autowired
+    private StockService stockService;
+
+    @Autowired
+    private InstallationService installationService;
+
+    @Autowired
+    private AiService aiService;
+
+    @PostMapping("/ask")
+    public String ask(@RequestBody String question) {
+
+        IntentType intent = intentService.detectIntent(question);
+        String data;
+
+        switch (intent) {
+            case LOW_STOCK:
+                data = stockService.getLowStockData();
+                break;
+            case INSTALLED_GLASS:
+                data = installationService
+                        .getInstalledGlassByClient("ABC IT Park");
+                break;
+            default:
+                data = "No matching data.";
+        }
+
+        return aiService.askAI(question, data);
+    }
+}
+🎯 What You Have Now
+✅ Inventory system
+✅ Maintenance & installation tracking
+✅ Java-based AI Agent
+✅ Natural language questions
+
+🚀 NEXT STEP (Tell me what you want next)
+I can now:
+1️⃣ Add React UI (Chat-style screen)
+2️⃣ Add WhatsApp / Email alerts for low stock
+3️⃣ Improve AI intent detection using AI itself
+4️⃣ Add prediction (future glass demand)
+
+👉 Reply with 1 / 2 / 3 / 4 and I’ll continue step-by-step.
+
+
+
+
+
+
+
+
+}

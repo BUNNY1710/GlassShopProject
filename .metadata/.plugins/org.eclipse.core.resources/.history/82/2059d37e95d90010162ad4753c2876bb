@@ -1,0 +1,10 @@
+package com.glassshop.ai.enums;
+
+
+public class IntentType {
+]
+	LOW_STOCK,
+    INSTALLED_GLASS,
+    OVER_STOCK,
+    UNKNOWN;
+}

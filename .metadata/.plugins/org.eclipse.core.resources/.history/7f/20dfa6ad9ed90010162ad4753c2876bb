@@ -1,0 +1,28 @@
+package com.glassshop.ai.service;
+
+import org.springframework.stereotype.Service;
+
+import com.glassshop.ai.enums.IntentType;
+
+@Service
+public class IntentService {
+	
+	public IntentType detectIntent(String question) {
+
+        question = question.toLowerCase();
+
+        if (question.contains("low") || question.contains("less")) {
+            return IntentType.LOW_STOCK;
+        }
+
+        if (question.contains("installed") || question.contains("client")) {
+            return IntentType.INSTALLED_GLASS;
+        }
+
+        if (question.contains("over")) {
+            return IntentType.OVER_STOCK;
+        }
+
+        return IntentType.valueOf(intent.trim());
+    }
+}

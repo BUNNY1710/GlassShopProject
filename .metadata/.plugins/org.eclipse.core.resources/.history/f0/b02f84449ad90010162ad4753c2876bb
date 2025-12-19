@@ -1,0 +1,15 @@
+package com.glassshop.ai.service;
+
+public class AlertService {
+
+	@Autowired
+    private JavaMailSender mailSender;
+
+    public void sendLowStockAlert(String msg) {
+        SimpleMailMessage mail = new SimpleMailMessage();
+        mail.setTo("owner@gmail.com");
+        mail.setSubject("Low Glass Stock Alert");
+        mail.setText(msg);
+        mailSender.send(mail);
+    }
+}

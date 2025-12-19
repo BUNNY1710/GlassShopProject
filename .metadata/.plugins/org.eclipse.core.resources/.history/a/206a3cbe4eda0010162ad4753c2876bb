@@ -1,0 +1,62 @@
+package com.glassshop.ai.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.stereotype.Service;
+
+import com.glassshop.ai.entity.Stock;
+import com.glassshop.ai.repository.StockRepository;
+
+@Service
+public class AlertService {
+
+    @Autowired
+    private StockRepository stockRepository;
+
+    @Autowired
+    private JavaMailSender mailSender;
+
+    // 🔴 MAIN METHOD: detect + alert
+    public String checkAndSendLowStockAlert() {
+
+        List<Stock> lowStocks = stockRepository.findLowStock();
+
+        if (lowStocks.isEmpty()) {
+            return "✅ All glass stock levels are healthy.";
+        }
+
+        StringBuilder alertMsg = new StringBuilder();
+        alertMsg.append("⚠ LOW GLASS STOCK ALERT\n\n");
+
+        for (Stock s : lowStocks) {
+            if (s.getGlass() == null) continue;
+
+            alertMsg.append("Glass: ")
+                    .append(s.getGlass().getType())
+                    .append("\nStand: ")
+                    .append(s.getStandNo())
+                    .append("\nAvailable: ")
+                    .append(s.getQuantity())
+                    .append("\nMinimum: ")
+                    .append(s.getMinQuantity())
+                    .append("\n\n");
+        }
+
+        // 📧 Send Email
+        sendLowStockAlert(alertMsg.toString());
+
+        return alertMsg.toString();
+    }
+
+    // 📧 EMAIL ONLY
+    public void sendLowStockAlert(String msg) {
+        SimpleMailMessage mail = new SimpleMailMessage();
+        mail.setTo("owner@gmail.com");   // change later
+        mail.setSubject("Low Glass Stock Alert");
+        mail.setText(msg);
+        mailSender.send(mail);
+    }
+}

@@ -1,0 +1,21 @@
+package com.glassshop.ai.entity;
+
+import jakarta.persistence.Entity;
+
+@Entity
+public class Installation {
+
+	 	@Id
+	    @GeneratedValue(strategy = GenerationType.IDENTITY)
+	    private Long id;
+
+	    @ManyToOne
+	    private Glass glass;
+
+	    @ManyToOne
+	    private Site site;
+
+	    private int quantity;
+	    private LocalDate installDate;
+	    private String status; 
+}

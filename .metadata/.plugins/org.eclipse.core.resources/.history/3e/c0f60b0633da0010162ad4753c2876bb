@@ -1,0 +1,8 @@
+package com.glassshop.ai.dto;
+
+public class AiRequest {
+
+	private String action;
+    private String glassType;
+    private String site; 
+}

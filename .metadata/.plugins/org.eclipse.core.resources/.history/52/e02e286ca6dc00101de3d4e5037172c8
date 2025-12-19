@@ -1,0 +1,21 @@
+package com.glassshop.ai.entity;
+
+@Entity
+public class AuditLog {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String username;
+    private String role;
+    private String action;   // ADD / REMOVE
+    private String glassType;
+    private int quantity;
+    private int standNo;
+
+    private LocalDateTime timestamp;
+
+    // getters & setters
+}
+}

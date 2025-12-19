@@ -1,0 +1,26 @@
+package com.glassshop.ai.service;
+
+import org.springframework.stereotype.Service;
+
+import com.glassshop.ai.enums.IntentType;
+
+@Service
+public class IntentService {
+	
+	 private final AiService aiService;
+
+	    public IntentService(AiService aiService) {
+	        this.aiService = aiService;
+	    }
+
+	    public IntentType detectIntent(String prompt) {
+
+	        String intent = aiService.askAI(prompt, "");
+
+	        try {
+	            return IntentType.valueOf(intent.trim().toUpperCase());
+	        } catch (Exception e) {
+	            return IntentType.UNKNOWN;
+	        }
+	    }
+}

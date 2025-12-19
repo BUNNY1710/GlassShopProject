@@ -1,0 +1,9 @@
+package com.glassshop.ai.controller;
+
+
+@RestController
+@RequestMapping("/stock")
+@CrossOrigin(origins = "http://localhost:3000")
+public class StockController {
+
+}

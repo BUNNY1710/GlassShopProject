@@ -1,0 +1,5 @@
+package com.glassshop.ai.controller;
+
+public class StockController {
+
+}

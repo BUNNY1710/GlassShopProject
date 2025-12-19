@@ -1,0 +1,11 @@
+package com.glassshop.ai.dto;
+
+public class StockUpdateRequest {
+
+	private String glassType;   // 5MM, 10MM
+    private int standNo;        // Stand number
+    private int quantity;       // How many
+    private String action;   	// ADD or REMOVE
+    
+    
+}

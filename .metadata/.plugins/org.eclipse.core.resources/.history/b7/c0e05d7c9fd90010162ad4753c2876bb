@@ -1,0 +1,20 @@
+package com.glassshop.ai.service;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class PredictionService {
+
+	public String predictFutureDemand(List<Object[]> usageData) {
+
+        for (Object[] row : usageData) {
+            Long glassId = ((Number) row[0]).longValue();
+            Long totalUsed = ((Number) row[1]).longValue();
+
+            if (totalUsed > 100) {
+                return "High future demand expected for glass ID: " + glassId;
+            }
+        }
+        return "Demand looks stable for all glass types.";
+    }
+}

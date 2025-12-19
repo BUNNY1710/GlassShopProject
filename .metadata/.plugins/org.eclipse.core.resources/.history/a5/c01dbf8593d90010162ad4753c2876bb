@@ -1,0 +1,5 @@
+package com.glassshop.ai.entity;
+
+public class Stock {
+
+}

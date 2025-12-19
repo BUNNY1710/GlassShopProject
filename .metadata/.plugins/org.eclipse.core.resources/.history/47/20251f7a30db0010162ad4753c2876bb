@@ -1,0 +1,27 @@
+package com.glassshop.ai.config;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import com.glassshop.ai.entity.Glass;
+import com.glassshop.ai.repository.GlassRepository;
+
+@Configuration
+public class GlassDataLoader {
+
+    @Bean
+    CommandLineRunner loadGlassData(GlassRepository repo) {
+        return args -> {
+
+            if (repo.count() == 0) {
+
+                repo.save(new Glass("5MM", 5, 84, 36));
+                repo.save(new Glass("8MM", 8, 84, 36));
+                repo.save(new Glass("10MM", 10, 84, 36));
+
+                System.out.println("✅ Glass master data loaded");
+            }
+        };
+    }
+}

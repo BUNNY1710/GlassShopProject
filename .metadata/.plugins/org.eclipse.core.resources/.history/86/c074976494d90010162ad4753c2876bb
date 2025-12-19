@@ -1,0 +1,6 @@
+package com.glassshop.ai.enums;
+
+
+public class IntentType {
+
+}

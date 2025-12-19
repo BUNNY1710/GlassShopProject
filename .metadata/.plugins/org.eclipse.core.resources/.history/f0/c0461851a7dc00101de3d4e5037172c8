@@ -1,0 +1,16 @@
+package com.glassshop.ai.controller;
+
+Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+AuditLog log = new AuditLog();
+log.setUsername(auth.getName());
+log.setRole(
+    auth.getAuthorities().iterator().next().getAuthority()
+);
+log.setAction(request.getAction());
+log.setGlassType(glass.getType());
+log.setQuantity(request.getQuantity());
+log.setStandNo(request.getStandNo());
+log.setTimestamp(LocalDateTime.now());
+
+auditLogRepository.save(log);

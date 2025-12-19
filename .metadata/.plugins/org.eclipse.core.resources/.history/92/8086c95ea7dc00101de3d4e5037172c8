@@ -1,0 +1,15 @@
+package com.glassshop.ai.controller;
+
+@RestController
+@RequestMapping("/audit")
+@PreAuthorize("hasRole('ADMIN')")
+public class AuditController {
+
+    @Autowired
+    private AuditLogRepository auditLogRepository;
+
+    @GetMapping("/recent")
+    public List<AuditLog> recentLogs() {
+        return auditLogRepository.findTop10ByOrderByTimestampDesc();
+    }
+}

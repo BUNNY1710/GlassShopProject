@@ -1,0 +1,55 @@
+package com.glassshop.ai.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.glassshop.ai.enums.IntentType;
+import com.glassshop.ai.service.AiService;
+import com.glassshop.ai.service.InstallationService;
+import com.glassshop.ai.service.IntentService;
+import com.glassshop.ai.service.StockService;
+
+@RestController
+@RequestMapping("/ai")
+public class AiController {
+
+	 	@Autowired
+	    private IntentService intentService;
+
+	    @Autowired
+	    private StockService stockService;
+
+	    @Autowired
+	    private InstallationService installationService;
+
+	    @Autowired
+	    private AiService aiService;
+	    
+	    @Autowired
+	    private PredictionService predictionService;
+	    
+	    @PostMapping("/ask")
+	    public String ask(@RequestBody String question) {
+
+	        IntentType intent = intentService.detectIntent(question);
+	        String data;
+
+	        switch (intent) {
+	            case LOW_STOCK:
+	                data = stockService.getLowStockData();
+	                break;
+	            case INSTALLED_GLASS:
+	                data = installationService
+	                        .getInstalledGlassByClient("ABC IT Park");
+	                break;
+	            default:
+	                data = "No matching data.";
+	        }
+
+	        return aiService.askAI(question, data);
+	    }
+	    
+}

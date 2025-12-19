@@ -1,0 +1,31 @@
+package com.glassshop.ai.service;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class AiService {
+
+	private static final String API_KEY = "YOUR_API_KEY";
+
+    public String askAI(String question, String data) {
+
+        OpenAiService service = new OpenAiService(API_KEY);
+
+        ChatCompletionRequest request =
+            ChatCompletionRequest.builder()
+                .model("gpt-4o-mini")
+                .messages(List.of(
+                    new ChatMessage("system",
+                      "You are an AI assistant for a glass shop owner."),
+                    new ChatMessage("user",
+                      "Question: " + question + "\nData:\n" + data)
+                ))
+                .build();
+
+        return service.createChatCompletion(request)
+                .getChoices()
+                .get(0)
+                .getMessage()
+                .getContent();
+    }
+}

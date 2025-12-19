@@ -1,0 +1,180 @@
+package com.glassshop.ai.service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+
+import com.glassshop.ai.dto.StockUpdateRequest;
+import com.glassshop.ai.entity.AuditLog;
+import com.glassshop.ai.entity.Glass;
+import com.glassshop.ai.entity.Stock;
+import com.glassshop.ai.entity.StockHistory;
+import com.glassshop.ai.repository.AuditLogRepository;
+import com.glassshop.ai.repository.GlassRepository;
+import com.glassshop.ai.repository.StockHistoryRepository;
+import com.glassshop.ai.repository.StockRepository;
+
+@Service
+public class StockService {
+
+    @Autowired
+    private StockRepository stockRepository;
+
+    @Autowired
+    private GlassRepository glassRepository;
+
+    @Autowired
+    private EmailService emailService;
+
+    @Autowired
+    private StockHistoryRepository historyRepository;
+
+    @Autowired
+    private AuditLogRepository auditLogRepository;
+
+    /* ===============================
+       ADD / REMOVE STOCK
+       =============================== */
+    public String updateStock(StockUpdateRequest request) {
+
+        // 1️⃣ Resolve thickness
+        int thickness;
+        try {
+            thickness = Integer.parseInt(
+                request.getGlassType().replace("MM", "")
+            );
+        } catch (Exception e) {
+            return "❌ Invalid glass type format";
+        }
+
+        // 2️⃣ Find or create glass
+        Glass glass = glassRepository.findByType(request.getGlassType());
+        if (glass == null) {
+            glass = new Glass();
+            glass.setType(request.getGlassType());
+        }
+
+        glass.setThickness(thickness);
+        glass.setHeight(request.getHeight());
+        glass.setWidth(request.getWidth());
+        glass.setUnit(request.getUnit());
+        glass = glassRepository.save(glass);
+
+        // 3️⃣ Find stock
+        Stock stock = stockRepository
+                .findByGlass_Id(glass.getId())
+                .orElse(null);
+
+        if (stock == null && "REMOVE".equalsIgnoreCase(request.getAction())) {
+            return "❌ Cannot remove stock. No stock exists.";
+        }
+
+        if (stock == null) {
+            stock = new Stock();
+            stock.setGlass(glass);
+            stock.setStandNo(request.getStandNo());
+            stock.setQuantity(0);
+            stock.setMinQuantity(5);
+        }
+
+        // 4️⃣ Update quantity
+        if ("ADD".equalsIgnoreCase(request.getAction())) {
+            stock.setQuantity(stock.getQuantity() + request.getQuantity());
+        } else {
+            if (stock.getQuantity() < request.getQuantity()) {
+                return "❌ Not enough stock to remove.";
+            }
+            stock.setQuantity(stock.getQuantity() - request.getQuantity());
+        }
+
+        stockRepository.save(stock);
+
+        // ===============================
+        // ✅ AUDIT LOG (FIXED)
+        // ===============================
+        Authentication auth =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        AuditLog log = new AuditLog();
+        log.setUsername(auth.getName());
+        log.setRole(
+            auth.getAuthorities().isEmpty()
+                ? "UNKNOWN"
+                : auth.getAuthorities().iterator().next().getAuthority()
+        );
+        log.setAction(request.getAction());
+        log.setGlassType(glass.getType());
+        log.setQuantity(request.getQuantity());
+        log.setStandNo(request.getStandNo());
+        log.setTimestamp(LocalDateTime.now());
+
+        auditLogRepository.save(log);
+
+        // ===============================
+        // ✅ STOCK HISTORY (UNDO)
+        // ===============================
+        StockHistory history = new StockHistory();
+        history.setGlassId(glass.getId());
+        history.setStandNo(stock.getStandNo());
+        history.setQuantity(request.getQuantity());
+        history.setAction(request.getAction());
+
+        historyRepository.save(history);
+
+        // ===============================
+        // LOW STOCK EMAIL
+        // ===============================
+        if (stock.getQuantity() < stock.getMinQuantity()) {
+            try {
+                emailService.sendLowStockAlert(
+                        "LOW STOCK ALERT\n\n" +
+                        "Glass Type: " + glass.getType() + "\n" +
+                        "Stand No: " + stock.getStandNo() + "\n" +
+                        "Quantity: " + stock.getQuantity()
+                );
+            } catch (Exception e) {
+                System.err.println("⚠️ Email failed: " + e.getMessage());
+            }
+        }
+
+        return "✅ Stock updated successfully.";
+    }
+
+    /* ===============================
+       UNDO LAST ACTION
+       =============================== */
+    public String undoLastAction() {
+
+        StockHistory last = historyRepository.findTopByOrderByCreatedAtDesc();
+        if (last == null) {
+            return "❌ No action to undo";
+        }
+
+        Stock stock = stockRepository
+                .findByGlass_Id(last.getGlassId())
+                .orElse(null);
+
+        if (stock == null) {
+            return "❌ Stock not found";
+        }
+
+        if ("ADD".equalsIgnoreCase(last.getAction())) {
+            stock.setQuantity(stock.getQuantity() - last.getQuantity());
+        } else {
+            stock.setQuantity(stock.getQuantity() + last.getQuantity());
+        }
+
+        stockRepository.save(stock);
+        historyRepository.delete(last);
+
+        return "✅ Last action undone successfully";
+    }
+
+    public List<Stock> getAllStock() {
+        return stockRepository.findAll();
+    }
+}

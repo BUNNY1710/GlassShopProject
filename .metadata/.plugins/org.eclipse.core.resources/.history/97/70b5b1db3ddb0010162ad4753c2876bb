@@ -1,0 +1,58 @@
+package com.glassshop.ai.entity;
+
+import jakarta.persistence.*;
+
+@Entity
+public class Glass {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String type;       // 5MM, 8MM, 3MM (manual)
+    private int thickness;     // numeric thickness
+
+    // ✅ ALWAYS STORED IN MM
+    private Integer heightMm;
+    private Integer widthMm;
+
+
+
+	/* ===== GETTERS & SETTERS ===== */
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public int getThickness() {
+        return thickness;
+    }
+
+    public void setThickness(int thickness) {
+        this.thickness = thickness;
+    }
+
+    public int getHeightMm() {
+        return heightMm;
+    }
+
+    public void setHeightMm(int heightMm) {
+        this.heightMm = heightMm;
+    }
+
+    public int getWidthMm() {
+        return widthMm;
+    }
+
+    public void setWidthMm(int widthMm) {
+        this.widthMm = widthMm;
+    }
+}
