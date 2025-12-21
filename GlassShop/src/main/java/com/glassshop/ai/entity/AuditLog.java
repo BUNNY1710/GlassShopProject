@@ -6,6 +6,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 
 @Entity
 public class AuditLog {
@@ -27,16 +29,29 @@ public class AuditLog {
     private int height;
     private int width;
     private String unit;
+    
+    @ManyToOne
+    @JoinColumn(name = "shop_id")
+    private Shop shop;
 
     private LocalDateTime timestamp;
 
     /* ================= GETTERS & SETTERS ================= */
 
+    
     public Long getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public Shop getShop() {
+		return shop;
+	}
+
+	public void setShop(Shop shop) {
+		this.shop = shop;
+	}
+
+	public void setId(Long id) {
         this.id = id;
     }
 

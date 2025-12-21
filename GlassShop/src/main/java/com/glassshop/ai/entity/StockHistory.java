@@ -14,6 +14,11 @@ public class StockHistory {
     private int standNo;
     private int quantity;
     private String action; // ADD or REMOVE
+    
+    @ManyToOne
+    @JoinColumn(name = "shop_id", nullable = false)
+    private Shop shop;
+
 
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -31,6 +36,16 @@ public class StockHistory {
 
     public String getAction() { return action; }
     public void setAction(String action) { this.action = action; }
+    
+    
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
+    public Shop getShop() {
+		return shop;
+	}
+
+	public void setShop(Shop shop) {
+		this.shop = shop;
+	}
+
+	public LocalDateTime getCreatedAt() { return createdAt; }
 }

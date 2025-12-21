@@ -12,9 +12,24 @@ public class User {
 
     @Column(name = "user_name", unique = true)
     private String userName;
+    
+    @ManyToOne
+    @JoinColumn(name = "shop_id")
+    private Shop shop;
 
     private String password;
+    
+    @Column(nullable = false)
     private String role;
+    
+    
+    
+	public Shop getShop() {
+		return shop;
+	}
+	public void setShop(Shop shop) {
+		this.shop = shop;
+	}
 	public Long getId() {
 		return id;
 	}

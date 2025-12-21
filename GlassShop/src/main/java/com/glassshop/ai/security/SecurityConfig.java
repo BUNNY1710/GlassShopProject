@@ -29,16 +29,26 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
         http
-        .cors()
-        .and()
+            .cors()
+            .and()
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-            	    .requestMatchers("/auth/**").permitAll()
-            	    .requestMatchers("/audit/**").hasRole("ADMIN")
-            	    .requestMatchers("/stock/**").hasAnyRole("ADMIN","STAFF")
-            	    .requestMatchers("/ai/**").hasRole("ADMIN")
+
+            	    .requestMatchers("/auth/login", "/auth/register-shop")
+            	    .permitAll()
+
+            	    .requestMatchers(
+            	        "/auth/create-staff",
+            	        "/audit/**",
+            	        "/ai/**"
+            	    ).hasAuthority("ROLE_ADMIN")
+
+            	    .requestMatchers("/stock/**")
+            	    .hasAnyAuthority("ROLE_ADMIN", "ROLE_STAFF")
+
             	    .anyRequest().authenticated()
             	)
+
 
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 

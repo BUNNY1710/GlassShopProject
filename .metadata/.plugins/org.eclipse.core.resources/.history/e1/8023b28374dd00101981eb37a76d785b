@@ -1,0 +1,31 @@
+package com.glassshop.ai.controller;
+
+@RestController
+@RequestMapping("/admin")
+@PreAuthorize("hasRole('ADMIN')")
+public class AdminController {
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @PostMapping("/create-staff")
+    public String createStaff(@RequestBody User staff) {
+
+        Authentication auth =
+            SecurityContextHolder.getContext().getAuthentication();
+
+        User admin = userRepository
+            .findByUserName(auth.getName())
+            .orElseThrow();
+
+        staff.setPassword(passwordEncoder.encode(staff.getPassword()));
+        staff.setRole("STAFF");
+        staff.setShop(admin.getShop());
+
+        userRepository.save(staff);
+        return "Staff created successfully";
+    }
+}

@@ -5,5 +5,5 @@ import com.glassshop.ai.entity.StockHistory;
 
 public interface StockHistoryRepository extends JpaRepository<StockHistory, Long> {
 
-    StockHistory findTopByOrderByCreatedAtDesc();
+    StockHistory findTopByShopIdOrderByCreatedAtDesc(Long shopId);
 }
